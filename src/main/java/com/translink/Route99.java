@@ -20,12 +20,11 @@ public class Route99 {
 
     public Route99() { }
 
-    List<Integer> getGTFSRealtime() {
+    List<VehiclePosition> getGTFSRealtime() {
         try {
             URL url = new URI("https://gtfsapi.translink.ca/v3/gtfsposition?apikey="+System.getenv().get("API_KEY")).toURL();
             FeedMessage feed = FeedMessage.parseFrom(url.openStream());
-            ArrayList<Integer> vehicles = new ArrayList<Integer>();
-            int currentVehicle = 1; // Represents the number index of the vehicle to be displayed
+            List<VehiclePosition> vehicles = new ArrayList<>();
             String routeId = getRouteId(ROUTE_NUMBER);
 
             if (routeId.equals("-1")) {
@@ -34,7 +33,7 @@ public class Route99 {
 
             // To avoid duplicate vehicle IDs, my approach is to add all the vehicle IDs from Route 99 into a Set
             // data structure. A set can only have unique values.
-            Set<Integer> vehiclesIDsWithoutDuplicates = new HashSet<Integer>();
+            Set<Integer> vehiclesIDsWithoutDuplicates = new HashSet<>();
 
             for (FeedEntity entity : feed.getEntityList()) {
                 VehiclePosition vp = entity.getVehicle();
@@ -48,17 +47,9 @@ public class Route99 {
                 // and that there are no duplicates
                 if (vehicleRouteId.equals(routeId) && !vehiclesIDsWithoutDuplicates.contains(currentVehicleId)
                         || routeId.equals("-1") && !vehiclesIDsWithoutDuplicates.contains(currentVehicleId)) {
-                    displayResult(currentVehicle, vp, routeId);
                     vehiclesIDsWithoutDuplicates.add(currentVehicleId);
-                    vehicles.add(currentVehicleId);
-                    currentVehicle++;
+                    vehicles.add(vp);
                 }
-            }
-
-            if (!routeId.equals("-1")) {
-                System.out.printf("Unique vehicles from route %s: %d\n", ROUTE_NUMBER, vehicles.size());
-            } else {
-                System.out.printf("Unique vehicles: %d\n", vehicles.size());
             }
 
             return vehicles;
@@ -69,17 +60,30 @@ public class Route99 {
         return new ArrayList<>();
     }
 
-    void displayResult(int currentVehicle, VehiclePosition vp, String routeId) {
-        System.out.printf("Vehicle %d \n", currentVehicle);
-        System.out.printf("Vehicle ID: %s \n", vp.getVehicle().getId());
+    void displayResults(List<VehiclePosition> vps) {
+        String routeId = getRouteId(ROUTE_NUMBER);
+        int numberOfVehicles = vps.size();
 
-        if (!routeId.equals("-1")) {
-            System.out.println("Route Number: " + ROUTE_NUMBER);
+        for (int i = 0; i < vps.size(); i++) {
+            VehiclePosition currentVehicle = vps.get(i);
+
+            System.out.printf("Vehicle %d \n", i+1);
+            System.out.printf("Vehicle ID: %s \n", currentVehicle.getVehicle().getId());
+
+            if (!routeId.equals("-1")) {
+                System.out.println("Route Number: " + ROUTE_NUMBER);
+            }
+
+            System.out.println("Direction: " + getDirection(currentVehicle.getTrip().getRouteId(), currentVehicle.getTrip().getDirectionId()));
+            System.out.println("Timestamp: "+ currentVehicle.getTimestamp());
+            System.out.println("GPS Coordinates: "+ currentVehicle.getPosition());
         }
 
-        System.out.println("Direction: " + getDirection(vp.getTrip().getRouteId(), vp.getTrip().getDirectionId()));
-        System.out.println("Timestamp: "+ vp.getTimestamp());
-        System.out.println("GPS Coordinates: "+ vp.getPosition());
+        if (!routeId.equals("-1")) {
+            System.out.printf("Unique vehicles from route %s: %d\n", ROUTE_NUMBER, numberOfVehicles);
+        } else {
+            System.out.printf("Unique vehicles: %d\n", numberOfVehicles);
+        }
     }
 
     String getDirection(String routeId, int directionId) {

@@ -31,11 +31,15 @@ class MainTest {
     @org.junit.jupiter.api.Test
     void assertReturnedVehiclesHaveNoDuplicates() {
         Route99 route99 = new Route99();
-        List<Integer> gtfsRealtimeResults = route99.getGTFSRealtime();
+        List<GtfsRealtime.VehiclePosition> gtfsRealtimeVehiclePositions = route99.getGTFSRealtime();
 
-        Set<Integer> uniqueVehicleIds = new HashSet<>(gtfsRealtimeResults);
+        Set<Integer> uniqueVehicleIds = new HashSet<>();
 
-        assertEquals(gtfsRealtimeResults.size(), uniqueVehicleIds.size());
+        for (GtfsRealtime.VehiclePosition vp : gtfsRealtimeVehiclePositions) {
+            uniqueVehicleIds.add(Integer.parseInt(vp.getVehicle().getId()));
+        }
+
+        assertEquals(gtfsRealtimeVehiclePositions.size(), uniqueVehicleIds.size());
     }
 
     @org.junit.jupiter.api.Test

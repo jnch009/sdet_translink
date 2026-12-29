@@ -18,10 +18,11 @@ API_KEY: Should be set to the API key retrieved from TransLink Open API
 
 ### Code Coverage:
 The code coverage report can be found at "target\site\jacoco\index.html"
-Current coverage percentage is 82%.
+Current coverage percentage is 63%.
 
 ### Tools/External assistance used:
 - Stack Overflow
+- Baeldung
 - Google Search
     - These websites were only used for looking up syntax and reminding myself on how to perform  operations like reading from a file, creating classes, try/catch, etc...
     - The implementation itself came from me only. No generative AI was used to formulate my solution.
@@ -38,7 +39,6 @@ Current coverage percentage is 82%.
         - This is better than my first approach of using the route_short_name because skytrain/rail won't have one and the route_short_name for numbers is generally in 3 digits too. ie. 099 is equivalent to the 99. So I wouldn't need to force my code to handle that.
 
 ### Known issues/Confusions:
-1. Since this is real time, how do we ensure our tests run correctly? We don't have a static list to compare with.
-2. Also with real time, the bus results will change over time so how do we even know if we have duplicates or not.
+1. I did not implement a test for the displayResults method in Route99.java. The /gtfsposition API returns us an input stream that we parse using FeedMessage.parseFrom, but there does not appear to be a simple way to mock the FeedMessage/FeedEntity without downloading it, decoding it, etc...
 
-3. The test "assertReturnedVehiclesHaveNoDuplicates" handles this step "The reported Route 99 vehicle count contains no duplicate vehicle IDs. " in Task B. The logic I am using in this test is to take the returned list from getGTFSRealtime() and compare it with the size of the set, however I am doing almost the exact same logic starting from Line 37 in getGTFSRealtime(). 
+2. The test "assertReturnedVehiclesHaveNoDuplicates" handles this step "The reported Route 99 vehicle count contains no duplicate vehicle IDs. " in Task B. The logic I am using in this test is to take the returned list from getGTFSRealtime() and compare it with the size of the set, however I am doing almost the exact same logic starting from Line 36 in getGTFSRealtime(). 
