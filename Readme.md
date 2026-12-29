@@ -1,0 +1,38 @@
+### How to Setup:
+Preface, I am using a Windows OS for my project, but other OS should be able to use similar instructions.
+1. Install a JDK from here https://learn.microsoft.com/en-us/java/openjdk/download
+2. In the installation, make sure you enable "Modify Path Variable" and "Set or override JAVA_HOME variable"
+3. Now you will have the JDK added to your path variable and a new JAVA_HOME system variable.
+4. Install Maven from one of the following methods here https://maven.apache.org/install.html
+5. To run the project, use the command "mvn clean install exec:java -U"
+6. To run tests, use the command "mvn clean install test -U"
+
+For steps 5 and 6, you will run them from a command line/powershell/terminal.
+
+### Environment Variables required:
+JAVA_HOME: Should be set after installing the JDK
+API_KEY: Should be set to the API key retrieved from TransLink Open API
+
+### Code Coverage:
+The code coverage report can be found at "target\site\jacoco\index.html"
+
+### Tools/External assistance used:
+- Stack Overflow
+- Google Search
+    - These websites were only used for looking up syntax and reminding myself on how to perform  operations like reading from a file, creating classes, try/catch, etc...
+    - The implementation itself came from me only. No generative AI was used to formulate my solution.
+
+- https://gtfs.org/documentation/realtime/language-bindings/java/
+    - I utilized the example here for parsing GTFS-realtime data
+- https://www.translink.ca/about-us/doing-business-with-translink/app-developer-resources/gtfs
+
+### Assumptions:
+- I need to find the ID which links to Route 99, therefore I downloaded the latest GTFS static data (Dec 18th 2026)
+- route_short_name is assumed to be the route number (Won't perform this, correction below)
+    - Instead, I will split the "route_url" on the "/route/" part.
+        - I am assuming that each route has a URL and that only bus routes will contain "route/" in their URL (ie. https://translink.ca/schedules-and-maps/route/745/direction/0/schedule)
+        - This is better than my first approach of using the route_short_name because skytrain/rail won't have one and the route_short_name for numbers is generally in 3 digits too. ie. 099 is equivalent to the 99. So I wouldn't need to force my code to handle that.
+
+### Known issues/Confusions:
+1. Since this is real time, how do we ensure our tests run correctly? We don't have a static list to compare with.
+2. Also with real time, the bus results will change over time so how do we even know if we have duplicates or not.
