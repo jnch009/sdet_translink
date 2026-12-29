@@ -20,52 +20,53 @@ public class Route99 {
 
     public Route99() { }
 
-    void getGTFSRealtime() {
+    List<Integer> getGTFSRealtime() {
         try {
             URL url = new URI("https://gtfsapi.translink.ca/v3/gtfsposition?apikey="+System.getenv().get("API_KEY")).toURL();
             FeedMessage feed = FeedMessage.parseFrom(url.openStream());
             ArrayList<Integer> vehicles = new ArrayList<Integer>();
-            int currentVehicle = 1;
+            int currentVehicle = 1; // Represents the number index of the vehicle to be displayed
             String routeId = getRouteId(ROUTE_NUMBER);
 
             if (routeId.equals("-1")) {
                 System.out.printf("No route ID for %s was successfully found, returning all vehicles\n", ROUTE_NUMBER);
             }
 
+            // To avoid duplicate vehicle IDs, my approach is to add all the vehicle IDs from Route 99 into a Set
+            // data structure. A set can only have unique values.
+            Set<Integer> vehiclesIDsWithoutDuplicates = new HashSet<Integer>();
+
             for (FeedEntity entity : feed.getEntityList()) {
                 VehiclePosition vp = entity.getVehicle();
+                Integer currentVehicleId = Integer.parseInt(vp.getVehicle().getId());
+                String vehicleRouteId = vp.getTrip().getRouteId();
 
-                if (!routeId.equals("-1")) {
-                    String vehicleRouteId = vp.getTrip().getRouteId();
-
-                    if (vehicleRouteId.equals(routeId)) {
-                        displayResult(currentVehicle, vp, routeId);
-                        vehicles.add(Integer.parseInt(vp.getVehicle().getId()));
-                        currentVehicle++;
-                    }
-                } else {
+                // How this logic works: If we have a route id from bus route 99, then the first condition
+                // runs which checks that the route id matches AND there are no duplicates
+                // If we don't have a route id returned (-1 is the fallback) then the second condition
+                // runs which checks that the route id is -1 (assumption that all route ids should be positive)
+                // and that there are no duplicates
+                if (vehicleRouteId.equals(routeId) && !vehiclesIDsWithoutDuplicates.contains(currentVehicleId)
+                        || routeId.equals("-1") && !vehiclesIDsWithoutDuplicates.contains(currentVehicleId)) {
                     displayResult(currentVehicle, vp, routeId);
-                    vehicles.add(Integer.parseInt(vp.getVehicle().getId()));
+                    vehiclesIDsWithoutDuplicates.add(currentVehicleId);
+                    vehicles.add(currentVehicleId);
                     currentVehicle++;
                 }
             }
 
-            // To avoid duplicate vehicle IDs, my approach is to add all the vehicle IDs from Route 99 into a Set
-            // data structure. A set can only have unique values.
-            Set<Integer> vehiclesWithoutDuplicates = new HashSet<Integer>();
-
-            vehiclesWithoutDuplicates.addAll(vehicles);
-
             if (!routeId.equals("-1")) {
-                System.out.printf("Current vehicles from route %s: %d\n", ROUTE_NUMBER, vehicles.size());
-                System.out.printf("Unique vehicles from route %s: %d\n", ROUTE_NUMBER, vehiclesWithoutDuplicates.size());
+                System.out.printf("Unique vehicles from route %s: %d\n", ROUTE_NUMBER, vehicles.size());
             } else {
-                System.out.printf("Current vehicles: %d\n", vehicles.size());
-                System.out.printf("Unique vehicles: %d\n", vehiclesWithoutDuplicates.size());
+                System.out.printf("Unique vehicles: %d\n", vehicles.size());
             }
+
+            return vehicles;
         } catch (URISyntaxException | IOException e) {
             e.printStackTrace();
-        }    
+        }
+
+        return new ArrayList<>();
     }
 
     void displayResult(int currentVehicle, VehiclePosition vp, String routeId) {
@@ -94,6 +95,7 @@ public class Route99 {
         columnsToAdd.add("route_id");
 
         try {
+            // Reading through the first row to match the column names we want to put in our map
             BufferedReader br = new BufferedReader(new FileReader(fileName));
             String directionsLine = br.readLine();
             String[] columnNamesSplit = directionsLine.split(",");
@@ -104,7 +106,11 @@ public class Route99 {
                 }
             }
 
-            if (directionsFileColumns.containsKey("direction") && directionsFileColumns.containsKey("direction_id") && directionsFileColumns.containsKey("route_id")) {
+            // Validating we have the three required columns: direction, direction_id and route_id so that we can
+            // iterate the remainder of the file and return the direction that the bus is going
+            if (directionsFileColumns.containsKey("direction")
+                    && directionsFileColumns.containsKey("direction_id")
+                    && directionsFileColumns.containsKey("route_id")) {
                 directionsLine = br.readLine();
                 while (directionsLine != null) {
                     String[] currentDirection = directionsLine.split(",");
@@ -142,6 +148,7 @@ public class Route99 {
         String routeId = "-1";
 
         try {
+            // Reading through the first row to match the column names we want to put in our map
             BufferedReader br = new BufferedReader(new FileReader(fileName));
             String schedule = br.readLine();
             String[] columnNamesSplit = schedule.split(",");
@@ -152,6 +159,8 @@ public class Route99 {
                 }
             }
 
+            // Validating we have the two required columns: route_url and route_id so that we can iterate the
+            // remainder of the file and return the route_id
             if (routesFileColumns.containsKey("route_url") && routesFileColumns.containsKey("route_id")) {
                 schedule = br.readLine();
                 while (schedule != null) {
