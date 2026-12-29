@@ -11,6 +11,7 @@ For steps 5 and 6, you will run them from a command line/powershell/terminal.
 
 ### Environment Variables required:
 JAVA_HOME: Should be set after installing the JDK
+
 API_KEY: Should be set to the API key retrieved from TransLink Open API
 
 ### Code Coverage:
