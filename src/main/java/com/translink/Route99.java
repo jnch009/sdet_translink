@@ -60,11 +60,59 @@ public class Route99 {
         System.out.printf("Vehicle %d \n", currentVehicle);
         System.out.printf("Vehicle ID: %s \n", vp.getVehicle().getId());
         System.out.println("Route Number: " + ROUTE_NUMBER);
-        System.out.println("Direction: " + vp.getTrip().getDirectionId());
+        System.out.println("Direction: " + getDirection(vp.getTrip().getRouteId(), vp.getTrip().getDirectionId()));
         System.out.println("Timestamp: "+ vp.getTimestamp());
         System.out.println("GPS Coordinates: "+ vp.getPosition());
     }
-    
+
+    String getDirection(String routeId, int directionId) {
+        String fileName = "directions.txt";
+        String direction = "N/A";
+
+        // This map represents the column header name and its' position in the file
+        Map<String, Integer> directionsFileColumns = new HashMap<String, Integer>();
+        // Using a set here because lookup operation is O(1) instead of O(n) with an ArrayList
+        Set<String> columnsToAdd = new HashSet<>();
+        columnsToAdd.add("direction");
+        columnsToAdd.add("direction_id");
+        columnsToAdd.add("route_id");
+
+        try {
+            BufferedReader br = new BufferedReader(new FileReader(fileName));
+            String directionsLine = br.readLine();
+            String[] columnNamesSplit = directionsLine.split(",");
+
+            for (int i = 0; i < columnNamesSplit.length; i++) {
+                if (columnsToAdd.contains(columnNamesSplit[i])) {
+                    directionsFileColumns.put(columnNamesSplit[i], i);
+                }
+            }
+
+            if (directionsFileColumns.containsKey("direction") && directionsFileColumns.containsKey("direction_id") && directionsFileColumns.containsKey("route_id")) {
+                directionsLine = br.readLine();
+                while (directionsLine != null) {
+                    String[] currentDirection = directionsLine.split(",");
+                    if (Integer.parseInt(currentDirection[directionsFileColumns.get("direction_id")]) == directionId
+                            && currentDirection[directionsFileColumns.get("route_id")].equals(routeId)) {
+                        direction = currentDirection[directionsFileColumns.get("direction")];
+                        return direction;
+                    }
+
+                    directionsLine = br.readLine();
+                }
+            }
+            else {
+                System.out.printf("Cannot retrieve bus direction.\n");
+            }
+
+            br.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        return direction;
+    }
+
     String getRouteId(String routeNumber) {
         String fileName = "routes.txt";
         // This map represents the column header name and its' position in the file
@@ -88,7 +136,7 @@ public class Route99 {
                 }
             }
 
-            if (routesFileColumns.containsKey("route_url")) {
+            if (routesFileColumns.containsKey("route_url") && routesFileColumns.containsKey("route_id")) {
                 schedule = br.readLine();
                 while (schedule != null) {
                     String[] currentRoute = schedule.split(",");
