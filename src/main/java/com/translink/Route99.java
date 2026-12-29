@@ -23,6 +23,11 @@ public class Route99 {
     void getGTFSRealtime() {
         try {
             String routeId = getRouteId(ROUTE_NUMBER);
+
+            if (routeId.equals("-1")) {
+                return;
+            }
+
             URL url = new URI("https://gtfsapi.translink.ca/v3/gtfsposition?apikey="+System.getenv().get("API_KEY")).toURL();
             FeedMessage feed = FeedMessage.parseFrom(url.openStream());
             ArrayList<Integer> vehicles = new ArrayList<Integer>();
@@ -32,12 +37,14 @@ public class Route99 {
                 String vehicleRouteId = vp.getTrip().getRouteId();
 
                  if (vehicleRouteId.equals(routeId)) {
-                      displayResults(currentVehicle, vp);
+                      displayResult(currentVehicle, vp);
                       vehicles.add(Integer.parseInt(vp.getVehicle().getId()));
                       currentVehicle++;
                  }
             }
 
+            // To avoid duplicate vehicle IDs, my approach is to add all the vehicle IDs from Route 99 into a Set
+            // data structure. A set can only have unique values.
             Set<Integer> vehiclesWithoutDuplicates = new HashSet<Integer>();
 
             vehiclesWithoutDuplicates.addAll(vehicles);
@@ -49,7 +56,7 @@ public class Route99 {
         }    
     }
 
-    void displayResults(int currentVehicle, VehiclePosition vp) {
+    void displayResult(int currentVehicle, VehiclePosition vp) {
         System.out.printf("Vehicle %d \n", currentVehicle);
         System.out.printf("Vehicle ID: %s \n", vp.getVehicle().getId());
         System.out.println("Route Number: " + ROUTE_NUMBER);
@@ -59,44 +66,40 @@ public class Route99 {
     }
     
     String getRouteId(String routeNumber) {
-        String routeURLColumn = "route_url";
-        String routeIdColumn = "route_id";
-        int routeURLColumnId = -1;
-        int routeIdColumnId = -1;
+        String fileName = "routes.txt";
+        // This map represents the column header name and its' position in the file
         Map<String, Integer> routesFileColumns = new HashMap<String, Integer>();
-        List<String> columnsToAdd = new ArrayList<>();
+        // Using a set here because lookup operation is O(1) instead of O(n) with an ArrayList
+        Set<String> columnsToAdd = new HashSet<>();
         columnsToAdd.add("route_url");
         columnsToAdd.add("route_id");
 
-        String routeId = "";
+        // -1 will be our fallback RouteId in case we couldn't find one.
+        String routeId = "-1";
 
         try {
-            BufferedReader br = new BufferedReader(new FileReader("routes.txt"));
+            BufferedReader br = new BufferedReader(new FileReader(fileName));
             String schedule = br.readLine();
             String[] columnNamesSplit = schedule.split(",");
 
-            // For the sake of this project, we need the ID from the 99 bus route
             for (int i = 0; i < columnNamesSplit.length; i++) {
-                if (columnNamesSplit[i].equals(routeIdColumn)) {
-                    routeIdColumnId = i;
-                }
-                else if (columnNamesSplit[i].equals(routeURLColumn)) {
-                    routeURLColumnId = i;
+                if (columnsToAdd.contains(columnNamesSplit[i])) {
+                    routesFileColumns.put(columnNamesSplit[i], i);
                 }
             }
 
-            if (routeURLColumnId != -1) {
+            if (routesFileColumns.containsKey("route_url")) {
                 schedule = br.readLine();
                 while (schedule != null) {
                     String[] currentRoute = schedule.split(",");
-                    String currentRouteURL = currentRoute[routeURLColumnId];
+                    String currentRouteURL = currentRoute[routesFileColumns.get("route_url")];
                     // We'll be splitting on the text "/route/" so that the first array element of the 2nd group will be the route number
                     String[] currentRouteURLSplit = currentRouteURL.split("/route/");
                     // Greater than equal to 2, because a skytrain/seabus won't have a route path so we can just ignore it. Only looking for bus.
                     if (currentRouteURLSplit.length >= 2) {
                         String retrievedRouteNumber = currentRouteURLSplit[1].split("/")[0];
                         if (retrievedRouteNumber.equals(routeNumber)) {
-                            routeId = currentRoute[routeIdColumnId];
+                            routeId = currentRoute[routesFileColumns.get("route_id")];
                             break;
                         }
                     }
@@ -104,9 +107,9 @@ public class Route99 {
                     schedule = br.readLine();
                 }
             }
-            // else { // TODO: throw an incorrectly formatted error?
-            //     throw 
-            // }
+             else {
+                 System.out.printf("No column %s exists in file %s. Cannot continue.\n", "route_url", fileName);
+             }
 
             br.close();
         } catch (IOException e) {
