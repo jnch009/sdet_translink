@@ -13,9 +13,12 @@ For steps 5 and 6, you will run them from a command line/powershell/terminal.
 JAVA_HOME: Should be set after installing the JDK
 
 API_KEY: Should be set to the API key retrieved from TransLink Open API
+- Powershell: $env:MY_VAR = "my_value"
+- Command Line: set ENV=123
 
 ### Code Coverage:
 The code coverage report can be found at "target\site\jacoco\index.html"
+Current coverage percentage is 82%.
 
 ### Tools/External assistance used:
 - Stack Overflow
@@ -37,3 +40,5 @@ The code coverage report can be found at "target\site\jacoco\index.html"
 ### Known issues/Confusions:
 1. Since this is real time, how do we ensure our tests run correctly? We don't have a static list to compare with.
 2. Also with real time, the bus results will change over time so how do we even know if we have duplicates or not.
+
+3. The test "assertReturnedVehiclesHaveNoDuplicates" handles this step "The reported Route 99 vehicle count contains no duplicate vehicle IDs. " in Task B. The logic I am using in this test is to take the returned list from getGTFSRealtime() and compare it with the size of the set, however I am doing almost the exact same logic starting from Line 37 in getGTFSRealtime(). 
