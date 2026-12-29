@@ -1,0 +1,5 @@
+#IntelliJ Idea folder
+.idea
+# Test files
+target
+
