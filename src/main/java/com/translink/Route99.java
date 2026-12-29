@@ -22,25 +22,32 @@ public class Route99 {
 
     void getGTFSRealtime() {
         try {
-            String routeId = getRouteId(ROUTE_NUMBER);
-
-            if (routeId.equals("-1")) {
-                return;
-            }
-
             URL url = new URI("https://gtfsapi.translink.ca/v3/gtfsposition?apikey="+System.getenv().get("API_KEY")).toURL();
             FeedMessage feed = FeedMessage.parseFrom(url.openStream());
             ArrayList<Integer> vehicles = new ArrayList<Integer>();
             int currentVehicle = 1;
+            String routeId = getRouteId(ROUTE_NUMBER);
+
+            if (routeId.equals("-1")) {
+                System.out.printf("No route ID for %s was successfully found, returning all vehicles\n", ROUTE_NUMBER);
+            }
+
             for (FeedEntity entity : feed.getEntityList()) {
                 VehiclePosition vp = entity.getVehicle();
-                String vehicleRouteId = vp.getTrip().getRouteId();
 
-                 if (vehicleRouteId.equals(routeId)) {
-                      displayResult(currentVehicle, vp);
-                      vehicles.add(Integer.parseInt(vp.getVehicle().getId()));
-                      currentVehicle++;
-                 }
+                if (!routeId.equals("-1")) {
+                    String vehicleRouteId = vp.getTrip().getRouteId();
+
+                    if (vehicleRouteId.equals(routeId)) {
+                        displayResult(currentVehicle, vp, routeId);
+                        vehicles.add(Integer.parseInt(vp.getVehicle().getId()));
+                        currentVehicle++;
+                    }
+                } else {
+                    displayResult(currentVehicle, vp, routeId);
+                    vehicles.add(Integer.parseInt(vp.getVehicle().getId()));
+                    currentVehicle++;
+                }
             }
 
             // To avoid duplicate vehicle IDs, my approach is to add all the vehicle IDs from Route 99 into a Set
@@ -49,17 +56,26 @@ public class Route99 {
 
             vehiclesWithoutDuplicates.addAll(vehicles);
 
-            System.out.println("Current vehicles from route 99: " + vehicles.size());
-            System.out.println("Unique vehicles from route 99: " +vehiclesWithoutDuplicates.size());
+            if (!routeId.equals("-1")) {
+                System.out.printf("Current vehicles from route %s: %d\n", ROUTE_NUMBER, vehicles.size());
+                System.out.printf("Unique vehicles from route %s: %d\n", ROUTE_NUMBER, vehiclesWithoutDuplicates.size());
+            } else {
+                System.out.printf("Current vehicles: %d\n", vehicles.size());
+                System.out.printf("Unique vehicles: %d\n", vehiclesWithoutDuplicates.size());
+            }
         } catch (URISyntaxException | IOException e) {
             e.printStackTrace();
         }    
     }
 
-    void displayResult(int currentVehicle, VehiclePosition vp) {
+    void displayResult(int currentVehicle, VehiclePosition vp, String routeId) {
         System.out.printf("Vehicle %d \n", currentVehicle);
         System.out.printf("Vehicle ID: %s \n", vp.getVehicle().getId());
-        System.out.println("Route Number: " + ROUTE_NUMBER);
+
+        if (!routeId.equals("-1")) {
+            System.out.println("Route Number: " + ROUTE_NUMBER);
+        }
+
         System.out.println("Direction: " + getDirection(vp.getTrip().getRouteId(), vp.getTrip().getDirectionId()));
         System.out.println("Timestamp: "+ vp.getTimestamp());
         System.out.println("GPS Coordinates: "+ vp.getPosition());
@@ -102,12 +118,12 @@ public class Route99 {
                 }
             }
             else {
-                System.out.printf("Cannot retrieve bus direction.\n");
+                System.out.println("Cannot retrieve bus direction.");
             }
 
             br.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.printf("ERROR: %s was not found or could not be read. N/A will be returned\n", fileName);
         }
 
         return direction;
@@ -161,7 +177,7 @@ public class Route99 {
 
             br.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.out.printf("ERROR: %s could not be read or found\n", fileName);
         }
 
         return routeId;
