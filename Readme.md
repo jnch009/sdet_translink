@@ -10,11 +10,11 @@ Preface, I am using a Windows OS for my project, but other OS should be able to 
 For steps 5 and 6, you will run them from a command line/powershell/terminal.
 
 ### Environment Variables required:
-JAVA_HOME: Should be set after installing the JDK
+JAVA_HOME: Should be set to the JDK's directory after installing it
 
 API_KEY: Should be set to the API key retrieved from TransLink Open API
-- Powershell: $env:MY_VAR = "my_value"
-- Command Line: set ENV=123
+- Powershell: $env:API_KEY = "my_value"
+- Command Line: set API_KEY=123
 
 ### Code Coverage:
 The code coverage report can be found at "target\site\jacoco\index.html"
