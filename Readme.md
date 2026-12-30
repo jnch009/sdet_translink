@@ -6,7 +6,7 @@ Preface, I am using a Windows OS for my project, but other OS should be able to 
 4. Install Maven from one of the following methods here https://maven.apache.org/install.html
 5. Run "mvn clean install -U" to make sure all dependencies are installed and the code is compiled
 6. To run the project, use the command "mvn exec:java"
-7. To run tests, use the command "mvn test"
+7. To run tests and have the coverage report created, use the command "mvn clean install test -U"
 8. Repeat step 5 if code has changed
    
 For steps 5-7, you will run them from a command line/powershell/terminal.
@@ -15,7 +15,7 @@ For steps 5-7, you will run them from a command line/powershell/terminal.
 JAVA_HOME: Should be set to the JDK's directory after installing it
 
 API_KEY: Should be set to the API key retrieved from TransLink Open API
-- Powershell: $env:API_KEY = "my_value"
+- Powershell: $env:API_KEY = "your_api_key"
 - Command Line: set API_KEY=123
 
 ### Code Coverage:
