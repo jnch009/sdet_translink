@@ -9,8 +9,7 @@ Preface, I am using a Windows OS for my project, but other OS should be able to 
 7. To run tests, use the command "mvn test"
 8. Repeat step 5 if code has changed
    
-
-For steps 5 and 6, you will run them from a command line/powershell/terminal.
+For steps 5-7, you will run them from a command line/powershell/terminal.
 
 ### Environment Variables required:
 JAVA_HOME: Should be set to the JDK's directory after installing it
