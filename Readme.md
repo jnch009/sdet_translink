@@ -4,8 +4,11 @@ Preface, I am using a Windows OS for my project, but other OS should be able to 
 2. In the installation, make sure you enable "Modify Path Variable" and "Set or override JAVA_HOME variable"
 3. Now you will have the JDK added to your path variable and a new JAVA_HOME system variable.
 4. Install Maven from one of the following methods here https://maven.apache.org/install.html
-5. To run the project, use the command "mvn clean install exec:java -U"
-6. To run tests, use the command "mvn clean install test -U"
+5. Run "mvn clean install -U" to make sure all dependencies are installed and the code is compiled
+6. To run the project, use the command "mvn exec:java"
+7. To run tests, use the command "mvn test"
+8. Repeat step 5 if code has changed
+   
 
 For steps 5 and 6, you will run them from a command line/powershell/terminal.
 
